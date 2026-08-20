@@ -1,0 +1,6 @@
+
+# Claude Wrapper Bootstrap
+.claude/
+.orbit/
+agents/
+logs/
