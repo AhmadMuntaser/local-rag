@@ -11,8 +11,9 @@ logs/
 !.env.example
 
 # Python
-backend/.venv/
-backend/.venv.broken/
+backend/.venv*/
+.venv/
+venv/
 __pycache__/
 *.pyc
 .pytest_cache/
@@ -24,4 +25,8 @@ data/
 
 # Frontend
 frontend/node_modules/
+node_modules/
 frontend/dist/
+
+# OS cruft
+.DS_Store
