@@ -1,0 +1,37 @@
+version: 1
+
+provenance:
+  type: generated
+  validated_commit: 7ffec0c
+  validated_at: 2026-08-20T06:46:23Z
+  last_pipeline_id: 488b4cfb-efb4-42c5-9763-b1760afff6e5
+  confidence: low
+
+budgets:
+  max_total_lines: 1200
+  max_scope_lines: 250
+  max_hot_paths: 30
+
+read_only:
+  project_identity:
+    name: local-rag
+    repo_type: greenfield
+  invariants:
+    - "No application code or build manifests exist yet (only CloudStation bootstrap scaffolding, which is gitignored per .gitignore)."
+
+updatable:
+  languages: []
+  frameworks: []
+  commands:
+    build: []
+    test: []
+    lint: []
+  scopes:
+    - id: whole_repo
+      paths: ["**/*"]
+      conventions:
+        - "Repo is scaffold-only: no package.json, Cargo.toml, go.mod, pyproject.toml, or Makefile present at survey time."
+        - ".gitignore ignores .claude/, .orbit/, agents/, and logs/ (bootstrap artifacts)."
+      hot_paths: []
+      validation_commands: []
+  learned_failure_modes: []

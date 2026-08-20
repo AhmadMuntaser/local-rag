@@ -1,0 +1,35 @@
+# One-file orchestration: backend + frontend. Ollama is expected to run on the
+# HOST (not in compose); the backend reaches it via host.docker.internal.
+# ALL published ports bind to 127.0.0.1 only — never 0.0.0.0.
+#
+# ChromaDB runs embedded/persistent inside the backend (no separate service);
+# its data lives on the `backend_data` volume under DATA_DIR/chroma.
+
+services:
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      # Reach the host's Ollama from inside the container.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      DATA_DIR: /app/data
+    extra_hosts:
+      # Required on Linux so host.docker.internal resolves to the host.
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:9100:9100"
+    volumes:
+      - backend_data:/app/data
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE: http://127.0.0.1:9100
+    ports:
+      - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  backend_data:

@@ -1,0 +1,25 @@
+# Backend tooling config (lint + tests). The app runs from source; this file
+# intentionally does NOT declare a build backend or package the app.
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+extend-exclude = [".venv", "data"]
+
+[tool.ruff.lint]
+# A sensible, common rule set: pyflakes (F), pycodestyle (E/W), isort (I),
+# flake8-bugbear (B), pyupgrade (UP), comprehensions (C4).
+select = ["E", "W", "F", "I", "B", "UP", "C4"]
+ignore = [
+    "E501",   # line length handled by formatter/line-length; keep lint noise low
+    "B008",   # function calls in argument defaults (FastAPI Depends/File idiom)
+    "UP017",  # datetime.UTC is 3.11+; we keep timezone.utc for broader compat
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"

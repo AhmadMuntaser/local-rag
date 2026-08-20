@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "stella_tasks": {
+      "type": "http",
+      "url": "https://cst-stella-backend-rqnzbjnz.cloud-station.io/tasks/mcp",
+      "headers": {
+        "Authorization": "Bearer ${USER_TOKEN}"
+      }
+    }
+  }
+}

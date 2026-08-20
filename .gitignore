@@ -4,3 +4,24 @@
 .orbit/
 agents/
 logs/
+
+# Secrets / environment (never ignore the template)
+.env
+.ports.env
+!.env.example
+
+# Python
+backend/.venv/
+backend/.venv.broken/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Runtime data (originals/, outputs/, chroma/, app.db)
+backend/data/
+data/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
