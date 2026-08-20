@@ -1,37 +1,171 @@
-version: 1
-
+version: "1.0"
 provenance:
-  type: generated
-  validated_commit: 7ffec0c
-  validated_at: 2026-08-20T06:46:23Z
+  type: ''
+  source: null
+  validated_commit: null
+  validated_at: null
   last_pipeline_id: 488b4cfb-efb4-42c5-9763-b1760afff6e5
-  confidence: low
+  confidence: null
+last_updated: "2026-08-20T07:25:36Z"
+commit_sha: "a490025"
 
 budgets:
   max_total_lines: 1200
-  max_scope_lines: 250
-  max_hot_paths: 30
+  max_per_category: 300
 
-read_only:
-  project_identity:
-    name: local-rag
-    repo_type: greenfield
-  invariants:
-    - "No application code or build manifests exist yet (only CloudStation bootstrap scaffolding, which is gitignored per .gitignore)."
+categories:
+  architecture:
+    description: "System-level design patterns and constraints"
+    entries:
+      - claim: "Privacy-first RAG dashboard: all network calls stay on 127.0.0.1 except localhost:11434 Ollama"
+        evidence: "README.md:9-11, backend/app/config.py:40-44"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
 
-updatable:
-  languages: []
-  frameworks: []
+      - claim: "FastAPI backend (:9100) + React/Vite frontend (:5173) with ChromaDB vectors + SQLite metadata + filesystem originals"
+        evidence: "README.md:17-36, backend/app/main.py:41, backend/app/db.py:34-69"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Intentionally thin RAG pipeline (direct ChromaDB + Ollama HTTP, no LlamaIndex) so edit path stays separate from vector store"
+        evidence: "README.md:39-42, backend/app/vectorstore.py:1-6"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Configuration via Pydantic BaseSettings from .env; model tags never hardcoded, always read from settings"
+        evidence: "backend/app/config.py:1-6, backend/app/config.py:36-37"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Connection-per-request pattern for SQLite (sqlite3.Row factory, foreign keys enforced, thread-safe)"
+        evidence: "backend/app/db.py:21-31"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+  integration:
+    description: "Cross-module interaction patterns"
+    entries:
+      - claim: "All Ollama calls routed through app.ollama_client module for testability and mocking"
+        evidence: "backend/app/editor.py:11, backend/app/ollama_client.py:1-170"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "ChromaDB uses cosine distance (hnsw:space=cosine); convert to similarity via 1-distance before comparing to SIMILARITY_FLOOR"
+        evidence: "backend/app/vectorstore.py:1-6, backend/app/vectorstore.py:35-40"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Startup lifespan hook initializes storage, checks Ollama connectivity without crashing on unreachable"
+        evidence: "backend/app/main.py:22-38"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+  gotchas:
+    description: "Non-obvious edge cases and constraints"
+    entries:
+      - claim: "Edit operations work on PRESERVED ORIGINAL file, never reconstruct from chunks"
+        evidence: "backend/app/editor.py:1-13, README.md:40-42"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "LLM never emits whole files in edit flow; sends only target section text and inserts replacement programmatically"
+        evidence: "backend/app/editor.py:8-9"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Every filesystem operation must be validated via app.security.safe_join to prevent path traversal"
+        evidence: "backend/app/editor.py:10, backend/app/security.py:1-177"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Grounded chat refuses to answer when retrieval similarity below floor (honest 'not found' instead of hallucinating)"
+        evidence: "README.md:50-52"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Doc deletion must cascade across SQLite metadata, ChromaDB vectors, and filesystem (caller owns cross-store cascade)"
+        evidence: "backend/app/db.py:1-5"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+  patterns:
+    description: "Recurring implementation idioms"
+    entries:
+      - claim: "No ORM, no decorators in database layer; thin parameterized CRUD helpers with explicit SQL"
+        evidence: "backend/app/db.py:1-5"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Pydantic-v2 models for all request/response contracts and settings with validation"
+        evidence: "backend/app/config.py:14-15, backend/app/models.py:1-85"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Lazy-initialized module singleton pattern for ChromaDB client (anonymized_telemetry=False)"
+        evidence: "backend/app/vectorstore.py:15-29"
+        confidence: medium
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "TypeScript frontend uses fetch with cookies for auth and Server-Sent Events (SSE) for streaming chat"
+        evidence: "README.md:21, frontend/src/api/client.ts:1-225, frontend/src/hooks/useStreamingChat.ts:1-170"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
   commands:
-    build: []
-    test: []
-    lint: []
-  scopes:
-    - id: whole_repo
-      paths: ["**/*"]
-      conventions:
-        - "Repo is scaffold-only: no package.json, Cargo.toml, go.mod, pyproject.toml, or Makefile present at survey time."
-        - ".gitignore ignores .claude/, .orbit/, agents/, and logs/ (bootstrap artifacts)."
-      hot_paths: []
-      validation_commands: []
-  learned_failure_modes: []
+    description: "Build, test, and development commands"
+    entries:
+      - claim: "make dev runs docker-compose up with frontend on :5173 and backend on :9100"
+        evidence: "Makefile:1-39, docker-compose.yml:1-35"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Python backend uses pyproject.toml (not bare requirements.txt) with pytest for tests"
+        evidence: "backend/pyproject.toml:1-25, backend/tests/conftest.py:1-116"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Frontend uses Vite + React + TypeScript + Tailwind with npm (package.json)"
+        evidence: "frontend/package.json:1-36, frontend/vite.config.ts:1-29"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+  dependencies:
+    description: "External system requirements and constraints"
+    entries:
+      - claim: "Requires Ollama running at localhost:11434 with models qwen3:14b (gen) and bge-m3 (embed) by default"
+        evidence: "README.md:68-78, backend/app/config.py:36-40"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "LibreOffice required only for editing PDF documents (via subprocess conversion to DOCX)"
+        evidence: "README.md:69, backend/app/editor.py:22"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
+
+      - claim: "Python 3.11+ and Node 18+ required for backend and frontend respectively"
+        evidence: "README.md:66-67"
+        confidence: high
+        added_at: "2026-08-20T07:25:36Z"
+        last_verified: "2026-08-20T07:25:36Z"
